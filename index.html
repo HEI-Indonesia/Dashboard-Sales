@@ -49,6 +49,7 @@ tr.tot td{background:var(--tint);font-weight:700}
 .md h2{font-size:1.15rem}#mErr{color:var(--err);min-height:1.3em;margin-top:8px;font-size:.9rem}.bt{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 input.bad,select.bad{border-color:var(--err);background:#fff6f5}.fe{color:var(--err);font-size:.82rem;margin-top:3px}
 .boot #login{display:none}#splash{display:none;min-height:100vh;place-items:center;text-align:center;color:var(--mut)}.boot #splash{display:grid}#splash svg{animation:pl 1.2s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}
+.pwf{position:relative}.pwf input{padding-right:42px}.eye{position:absolute;right:2px;top:0;height:100%;width:40px;background:none;border:0;cursor:pointer;color:var(--mut);display:flex;align-items:center;justify-content:center}.eye:hover{color:var(--g)}
 </style></head><body>
 <script>try{if(sessionStorage.getItem('tok'))document.documentElement.classList.add('boot')}catch(e){}</script>
 <div id="bar"></div><div id="toast" role="status"></div>
@@ -59,7 +60,7 @@ input.bad,select.bad{border-color:var(--err);background:#fff6f5}.fe{color:var(--
 <svg width="84" height="45"><use href="#logo"/></svg>
 <h1>PT Horiguchi Engineering Indonesia</h1><p class="mut" style="margin:0 0 6px">Dashboard penjualan. Masuk dengan akun Anda.</p>
 <label for="u">Username</label><input id="u" autocomplete="username">
-<label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+<label for="p">Password</label><div class="pwf" id="pwl"><input id="p" type="password" autocomplete="current-password"></div>
 <button class="btn w" id="bLogin">Masuk</button><div id="err" role="alert"></div></div></section>
 
 <section id="app" class="hidden">
@@ -110,13 +111,22 @@ async function act(b,label,fn){const old=b.textContent;b.disabled=true;b.textCon
 function armed(b){if(b.dataset.arm)return true;b.dataset.arm=1;const t=b.textContent;b.textContent='Yakin?';b.classList.add('danger');
   setTimeout(()=>{if(b.isConnected){b.textContent=t;delete b.dataset.arm;b.classList.remove('danger');}},3000);return false;}
 
+/* ---------- ikon mata password ---------- */
+const ICO=p=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const EYE=ICO('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>');
+const EYE_OFF=ICO('<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>');
+const eyeBtn=id=>`<button type="button" class="eye" data-eye="${id}" aria-label="Tampilkan password" title="Tampilkan / sembunyikan password">${EYE}</button>`;
+$('pwl').insertAdjacentHTML('beforeend',eyeBtn('p'));
+
 /* ---------- login / load ---------- */
 $('bLogin').onclick=()=>act($('bLogin'),'Memeriksa...',async()=>{
   $('err').textContent='';
   try{const r=await call('login',$('u').value.trim(),$('p').value);token=r.token;sessionStorage.setItem('tok',token);await load(r.init);}
   catch(e){$('err').textContent=e.message;}});
 $('p').addEventListener('keydown',e=>{if(e.key==='Enter')$('bLogin').click();});
-$('bOut').onclick=()=>{if(token)call('logout',token).catch(()=>{});token=null;sessionStorage.removeItem('tok');location.reload();};
+$('bOut').onclick=()=>openModal('Keluar dari dashboard','<p style="margin:0">Apakah Anda yakin ingin keluar?</p>',async()=>{
+  try{if(token)await Promise.race([call('logout',token),new Promise(r=>setTimeout(r,1500))]);}catch(e){}
+  token=null;sessionStorage.removeItem('tok');location.reload();},null,null,{ok:'Ya, keluar',busy:'Keluar...'});
 
 async function load(pre){
   const r=pre||await call('getData',token);U=r.user;DATA=r.data;SALES=r.sales;
@@ -171,25 +181,27 @@ function dataTable(R){
 function showErrors(errs){
   document.querySelectorAll('#mb .fe').forEach(x=>x.remove());
   document.querySelectorAll('#mb .bad').forEach(x=>x.classList.remove('bad'));
-  errs.forEach(([id,msg])=>{const el=$('f_'+id);el.classList.add('bad');el.insertAdjacentHTML('afterend','<div class="fe">'+esc(msg)+'</div>');});
+  errs.forEach(([id,msg])=>{const el=$('f_'+id);el.classList.add('bad');(el.closest('.pwf')||el).insertAdjacentHTML('afterend','<div class="fe">'+esc(msg)+'</div>');});
   if(errs.length){$('f_'+errs[0][0]).focus();$('mErr').textContent='Ada isian yang belum benar, lihat tanda merah.';}
   return errs.length>0;
 }
-function openModal(title,html,save,validate,fmap){
-  $('mt').textContent=title;$('mb').innerHTML=html;$('mErr').textContent='';$('m').classList.remove('hidden');
-  $('mb').oninput=$('mb').onchange=e=>{e.target.classList.remove('bad');const n=e.target.nextElementSibling;if(n&&n.classList.contains('fe'))n.remove();};
+function openModal(title,html,save,validate,fmap,btn){
+  btn=btn||{ok:'Simpan',busy:'Menyimpan...'};
+  $('mt').textContent=title;$('mSave').textContent=btn.ok;$('mb').innerHTML=html;$('mErr').textContent='';$('m').classList.remove('hidden');
+  $('mb').oninput=$('mb').onchange=e=>{e.target.classList.remove('bad');const n=(e.target.closest('.pwf')||e.target).nextElementSibling;if(n&&n.classList.contains('fe'))n.remove();};
   $('mSave').onclick=()=>{
     $('mErr').textContent='';
     if(validate&&showErrors(validate()))return;
-    act($('mSave'),'Menyimpan...',async()=>{try{await save();$('m').classList.add('hidden');}
+    act($('mSave'),btn.busy,async()=>{try{await save();$('m').classList.add('hidden');}
       catch(x){const f=(fmap||[]).find(m=>m[0].test(x.message));if(f)showErrors([[f[1],x.message]]);else $('mErr').textContent=x.message;}});
   };
-  const f=$('mb').querySelector('input:not([disabled])');if(f)f.focus();
+  const f=$('mb').querySelector('input:not([disabled])');(f||$('mSave')).focus();
 }
 $('mCancel').onclick=()=>$('m').classList.add('hidden');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('m').classList.add('hidden');});
 const fld=(id,l,v,t='text',x='')=>`<label for="f_${id}">${l}</label><input id="f_${id}" type="${t}" value="${esc(v??'')}" ${x}>`;
 const g=i=>$('f_'+i).value;
+const pwfld=(id,l)=>`<label for="f_${id}">${l}</label><div class="pwf"><input id="f_${id}" type="password" autocomplete="new-password">${eyeBtn('f_'+id)}</div>`;
 
 function recForm(d){
   const e=!!d;d=d||{status:'Waiting',tanggal:new Date().toLocaleDateString('sv-SE')};
@@ -223,7 +235,7 @@ function userForm(u){
     fld('un','Username',u.username,'text',e?'disabled':'autocomplete="off"')+fld('nm','Nama (sama dengan nama sales)',u.nama)+
     `<label for="f_rl">Role</label><select id="f_rl"><option value="sales"${u.role==='sales'?' selected':''}>Sales</option><option value="admin"${u.role==='admin'?' selected':''}>Admin</option></select>`+
     fld('tb','Nama tab data di spreadsheet (khusus sales)',u.tab,'text','placeholder="mis. JASMINE"')+
-    fld('pw',e?'Password baru (kosongkan jika tidak diganti)':'Password (min. 6 karakter)','','password','autocomplete="new-password"'),
+    pwfld('pw',e?'Password baru (kosongkan jika tidak diganti)':'Password (min. 6 karakter)'),
     async()=>{await call('saveUser',token,{isNew:!e,username:g('un')||u.username,nama:g('nm'),role:g('rl'),tab:g('tb'),password:g('pw')});
       await loadUsers();await load();toast(e?'Pengguna diperbarui.':'Pengguna ditambahkan.');},
     ()=>{const er=[],pw=g('pw');
@@ -238,6 +250,8 @@ $('bUAdd').onclick=()=>userForm();
 
 /* ---------- klik tombol di tabel ---------- */
 document.addEventListener('click',e=>{
+  const ey=e.target.closest('.eye');
+  if(ey){const i=$(ey.dataset.eye),show=i.type==='password';i.type=show?'text':'password';ey.innerHTML=show?EYE_OFF:EYE;ey.setAttribute('aria-label',show?'Sembunyikan password':'Tampilkan password');return;}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;
   if(a==='edit')return recForm(DATA.find(d=>d.tab+'|'+d.row===k));
   if(a==='uedit')return userForm(USERS.find(u=>u.username===k));
