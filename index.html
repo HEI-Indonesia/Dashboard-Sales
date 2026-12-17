@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT Horiguchi Engineering Indonesia</title>
+<style>
+:root{color-scheme:light;--g:#23850f;--gb:#4cdc1c;--tint:#eef8ea;--bg:#f7faf5;--ink:#15281a;--mut:#5f7264;--line:#dce8d7;--err:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hidden{display:none!important}body.sales .adm{display:none!important}
+button,input,select{font:inherit}:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.mut{color:var(--mut)}label{display:block;font-size:.84rem;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.btn{background:var(--g);color:#fff;border:0;border-radius:6px;padding:10px 16px;font-weight:600;cursor:pointer}
+.btn.w{width:100%;margin-top:18px}.btn:disabled,.ghost:disabled{opacity:.6;cursor:wait}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+.ghost.danger{color:var(--err);border-color:var(--err)}
+#bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:20;opacity:0;background:linear-gradient(90deg,var(--g),var(--gb),var(--g));background-size:200% 100%;transition:opacity .2s}
+#bar.on{opacity:1;animation:mv 1s linear infinite}@keyframes mv{to{background-position:-200% 0}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--g);color:#fff;padding:10px 18px;border-radius:8px;z-index:30;opacity:0;transition:.25s;max-width:90vw}
+#toast.show{transform:translate(-50%,0);opacity:1}#toast.bad{background:var(--err)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lg{background:#fff;border:1px solid var(--line);border-top:4px solid var(--gb);border-radius:10px;padding:28px;width:100%;max-width:370px}
+.lg h1{font-size:1.15rem;margin:10px 0 2px}#err{color:var(--err);min-height:1.3em;margin-top:10px;font-size:.9rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;background:#fff;border-bottom:3px solid var(--gb)}
+.brand{display:flex;align-items:center;gap:12px}.brand b{display:block;line-height:1.2}.brand small{color:var(--mut)}
+.r{display:flex;align-items:center;gap:12px;font-size:.9rem}
+nav{display:flex;gap:4px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 14px;cursor:pointer;color:var(--mut);white-space:nowrap}
+nav button.on{color:var(--g);border-bottom-color:var(--g);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:18px 20px 40px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:6px}.filters div{min-width:140px;flex:1}
+#per{margin:0 0 14px;font-size:.88rem;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.kpi{border-top:4px solid var(--line)}.kpi.po{border-top-color:var(--gb)}.kpi small{color:var(--mut)}
+.kpi strong{display:block;font-size:1.5rem;margin-top:2px;color:var(--g)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin:16px 0}
+h2{font-size:1rem;margin:0 0 12px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.head h2{margin:0}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{background:var(--g);color:#fff;text-align:left;padding:8px;white-space:nowrap}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}td.act{white-space:nowrap;text-align:right}td.act .ghost{padding:3px 9px;font-size:.8rem}
+tr.tot td{background:var(--tint);font-weight:700}
+.bd{display:inline-block;padding:1px 9px;border-radius:10px;color:#fff;font-size:.78rem;white-space:nowrap}
+.row{display:grid;grid-template-columns:100px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:.88rem}
+.track{background:var(--tint);border-radius:4px;height:14px;overflow:hidden}.track i{display:block;height:100%;background:var(--g)}
+.pw{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.pie{width:150px;height:150px;border-radius:50%}
+.pw ul{list-style:none;margin:0;padding:0}.pw li{margin:4px 0}.pw li i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
+.ov{position:fixed;inset:0;background:rgba(10,30,15,.5);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.md{background:#fff;border-radius:10px;padding:22px;width:100%;max-width:440px;border-top:4px solid var(--gb)}
+.md h2{font-size:1.15rem}#mErr{color:var(--err);min-height:1.3em;margin-top:8px;font-size:.9rem}.bt{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+input.bad,select.bad{border-color:var(--err);background:#fff6f5}.fe{color:var(--err);font-size:.82rem;margin-top:3px}
+</style></head><body>
+<div id="bar"></div><div id="toast" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 120 64"><rect x="0" y="29" width="22" height="6" fill="#000"/><rect x="98" y="29" width="22" height="6" fill="#000"/><polygon points="60,3 100,32 60,61 20,32" fill="#4cdc1c" stroke="#000" stroke-width="5"/><text x="60" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="30" fill="#000">HE</text></symbol></svg>
+
+<section id="login"><div class="lg">
+<svg width="84" height="45"><use href="#logo"/></svg>
+<h1>PT Horiguchi Engineering Indonesia</h1><p class="mut" style="margin:0 0 6px">Dashboard penjualan. Masuk dengan akun Anda.</p>
+<label for="u">Username</label><input id="u" autocomplete="username">
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+<button class="btn w" id="bLogin">Masuk</button><div id="err" role="alert"></div></div></section>
+
+<section id="app" class="hidden">
+<header><div class="brand"><svg width="62" height="33"><use href="#logo"/></svg><div><b>PT Horiguchi Engineering Indonesia</b><small>Dashboard Penjualan</small></div></div>
+<div class="r"><span id="who"></span><button class="ghost" id="bOut">Keluar</button></div></header>
+<nav id="nav"><button data-v="dash" class="on">Dashboard</button><button data-v="data">Data Penjualan</button><button data-v="users" class="adm">Pengguna</button></nav>
+<main>
+<div id="filters" class="filters"><div><label for="fBln">Bulan</label><select id="fBln"></select></div><div><label for="fThn">Tahun</label><select id="fThn"></select></div><div class="adm"><label for="fSls">Sales</label><select id="fSls"></select></div></div>
+<p id="per"></p>
+
+<div id="v-dash" class="pane">
+<div class="kpis" id="kpis"></div>
+<div class="card"><h2>Rincian per sales</h2><div class="tw"><table><thead><tr><th>Sales</th><th class="n">Deal PO</th><th class="n">Negotiate</th><th class="n">Lose</th><th class="n">Waiting</th><th class="n">Total Quotation</th><th class="n">Total Quotation Amount</th><th class="n">Total PO Amount</th><th class="n">Win Rate</th></tr></thead><tbody id="tSales"></tbody></table></div></div>
+<div class="g2"><div class="card"><h2>Deal PO amount per sales</h2><div id="chBar"></div></div><div class="card"><h2>Distribusi status</h2><div class="pw" id="chPie"></div></div></div>
+</div>
+
+<div id="v-data" class="pane hidden"><div class="card">
+<div class="head"><h2>Data penjualan</h2><button class="btn" id="bAdd">+ Tambah data</button></div>
+<div class="tw"><table><thead><tr><th>Tanggal</th><th class="adm">Sales</th><th>Customer</th><th>No PO/Quot</th><th>Deskripsi</th><th class="n">Qty</th><th class="n">Amount (Rp)</th><th>Status</th><th>Catatan</th><th></th></tr></thead><tbody id="tData"></tbody></table></div></div></div>
+
+<div id="v-users" class="pane hidden"><div class="card">
+<div class="head"><h2>Kelola pengguna</h2><button class="btn" id="bUAdd">+ Tambah pengguna</button></div>
+<div class="tw"><table><thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Tab data</th><th></th></tr></thead><tbody id="tUsers"></tbody></table></div></div></div>
+</main></section>
+
+<div id="m" class="ov hidden" role="dialog" aria-modal="true"><div class="md"><h2 id="mt"></h2><div id="mb"></div><div id="mErr" role="alert"></div>
+<div class="bt"><button class="ghost" id="mCancel">Batal</button><button class="btn" id="mSave">Simpan</button></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id),rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST=['Deal PO','Negotiate','Lose','Waiting'],COL={'Deal PO':'#2e9e17',Negotiate:'#2f6fb3',Lose:'#c0392b',Waiting:'#d89a00'};
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+/* GANTI dengan URL Web App Apps Script Anda (berakhiran /exec) */
+const API='https://script.google.com/macros/s/AKfycbzNflql-2nk0Md8C-8TFp_5oVuixPK6pa8NXUOF8_hv8OIIW4RpQ4G_rvojYjrCEErrwg/exec';
+let token=sessionStorage.getItem('tok'),U=null,DATA=[],SALES=[],USERS=[],view='dash',pending=0,first=true;
+
+function call(fn,...a){
+  pending++;$('bar').classList.add('on');
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})})
+    .then(r=>r.json()).then(r=>{if(!r.ok)throw new Error(r.error);return r.data;})
+    .catch(e=>{const m=e instanceof TypeError?'Tidak bisa terhubung ke server. Periksa koneksi internet.':String(e.message||e).replace(/^Error:\s*/,'');
+      if(/Sesi habis/.test(m)){token=null;sessionStorage.removeItem('tok');location.reload();}throw new Error(m);})
+    .finally(()=>{if(--pending===0)$('bar').classList.remove('on');});
+}
+function toast(m,bad){const t=$('toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500);}
+async function act(b,label,fn){const old=b.textContent;b.disabled=true;b.textContent=label;
+  try{await fn();}catch(e){toast(e.message,true);}finally{b.disabled=false;b.textContent=old;}}
+function armed(b){if(b.dataset.arm)return true;b.dataset.arm=1;const t=b.textContent;b.textContent='Yakin?';b.classList.add('danger');
+  setTimeout(()=>{if(b.isConnected){b.textContent=t;delete b.dataset.arm;b.classList.remove('danger');}},3000);return false;}
+
+/* ---------- login / load ---------- */
+$('bLogin').onclick=()=>act($('bLogin'),'Memeriksa...',async()=>{
+  $('err').textContent='';
+  try{const r=await call('login',$('u').value.trim(),$('p').value);token=r.token;sessionStorage.setItem('tok',token);await load(r.init);}
+  catch(e){$('err').textContent=e.message;}});
+$('p').addEventListener('keydown',e=>{if(e.key==='Enter')$('bLogin').click();});
+$('bOut').onclick=()=>{if(token)call('logout',token).catch(()=>{});token=null;sessionStorage.removeItem('tok');location.reload();};
+
+async function load(pre){
+  const r=pre||await call('getData',token);U=r.user;DATA=r.data;SALES=r.sales;
+  document.body.classList.toggle('sales',U.role!=='admin');
+  $('who').textContent=U.nama+' ('+(U.role==='admin'?'Admin':'Sales')+')';
+  const ys=[...new Set(DATA.map(d=>d.tanggal.slice(0,4)).filter(Boolean))].sort().reverse(),kt=$('fThn').value,ks=$('fSls').value;
+  $('fThn').innerHTML='<option value="">Semua tahun</option>'+ys.map(y=>`<option>${y}</option>`).join('');
+  $('fSls').innerHTML='<option value="">Semua sales</option>'+SALES.map(s=>`<option value="${esc(s.tab)}">${esc(s.nama)}</option>`).join('');
+  if(first){first=false;const mx=DATA.map(d=>d.tanggal).filter(Boolean).sort().pop()||new Date().toLocaleDateString('sv-SE');
+    $('fBln').value=mx.slice(5,7);$('fThn').value=mx.slice(0,4);}
+  else{$('fThn').value=kt;$('fSls').value=ks;}
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  if(view==='users')await loadUsers();render();
+}
+$('fBln').innerHTML='<option value="">Semua bulan</option>'+BLN.map((b,i)=>`<option value="${String(i+1).padStart(2,'0')}">${b}</option>`).join('');
+['fBln','fThn','fSls'].forEach(i=>$(i).onchange=render);
+$('nav').onclick=async e=>{const b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;
+  [...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));if(view==='users')try{await loadUsers();}catch(e){toast(e.message,true);}render();};
+
+/* ---------- dashboard ---------- */
+const rows=()=>{const b=$('fBln').value,y=$('fThn').value,s=$('fSls').value;
+  return DATA.filter(d=>(!y||d.tanggal.slice(0,4)===y)&&(!b||d.tanggal.slice(5,7)===b)&&(!s||d.tab===s));};
+function agg(rs){const a={n:0,qa:0,pa:0,'Deal PO':0,Negotiate:0,Lose:0,Waiting:0};
+  rs.forEach(d=>{a.n++;a.qa+=d.amount;if(a[d.status]!==undefined)a[d.status]++;if(d.status==='Deal PO')a.pa+=d.amount;});return a;}
+function render(){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('hidden',p.id!=='v-'+view));
+  $('filters').classList.toggle('hidden',view==='users');$('per').classList.toggle('hidden',view==='users');
+  const b=$('fBln').value;$('per').textContent='Menampilkan periode: '+(b?BLN[+b-1]+' ':'')+($('fThn').value||'semua tahun');
+  if(view==='users')return usersTable();
+  const R=rows();view==='dash'?dash(R):dataTable(R);
+}
+function dash(R){
+  const a=agg(R);
+  $('kpis').innerHTML=[['Total quotation',a.n,''],['Deal to PO',a['Deal PO'],'po'],['Total quotation amount',rp(a.qa),''],['Total PO amount',rp(a.pa),'po']]
+    .map(k=>`<div class="card kpi ${k[2]}"><small>${k[0]}</small><strong>${k[1]}</strong></div>`).join('');
+  const s=$('fSls').value,list=SALES.filter(x=>!s||x.tab===s),per=list.map(x=>[x.nama,agg(R.filter(d=>d.tab===x.tab))]);
+  const wr=a=>a.n?(a['Deal PO']/a.n*100).toFixed(1).replace('.',',')+'%':'-';
+  const tr=(n,a,c)=>`<tr class="${c||''}"><td>${esc(n)}</td><td class="n">${a['Deal PO']}</td><td class="n">${a.Negotiate}</td><td class="n">${a.Lose}</td><td class="n">${a.Waiting}</td><td class="n">${a.n}</td><td class="n">${rp(a.qa)}</td><td class="n">${rp(a.pa)}</td><td class="n">${wr(a)}</td></tr>`;
+  $('tSales').innerHTML=per.map(p=>tr(p[0],p[1])).join('')+(per.length>1?tr('TOTAL',a,'tot'):'');
+  const mx=Math.max(1,...per.map(p=>p[1].pa));
+  $('chBar').innerHTML=per.map(p=>`<div class="row"><span>${esc(p[0])}</span><div class="track"><i style="width:${p[1].pa/mx*100}%"></i></div><b>${rp(p[1].pa)}</b></div>`).join('')||'<p class="mut">Belum ada data.</p>';
+  const tot=ST.reduce((t,k)=>t+a[k],0);let c=0;
+  $('chPie').innerHTML=tot?`<div class="pie" style="background:conic-gradient(${ST.map(k=>{const f=c;c+=a[k]/tot*100;return`${COL[k]} ${f}% ${c}%`;}).join(',')})"></div><ul>${ST.map(k=>`<li><i style="background:${COL[k]}"></i>${k}: <b>${a[k]}</b></li>`).join('')}</ul>`:'<p class="mut">Belum ada data.</p>';
+}
+function dataTable(R){
+  const tgl=t=>t?t.split('-').reverse().join('/'):'-';
+  $('tData').innerHTML=R.slice().sort((a,b)=>b.tanggal.localeCompare(a.tanggal)||b.row-a.row).slice(0,200).map(d=>`<tr><td>${tgl(d.tanggal)}</td><td class="adm">${esc(d.sales)}</td><td>${esc(d.customer)}</td><td>${esc(d.no)}</td><td>${esc(d.desk)}</td><td class="n">${esc(d.qty)}</td><td class="n">${d.amount.toLocaleString('id-ID')}</td><td><span class="bd" style="background:${COL[d.status]||'#888'}">${esc(d.status||'-')}</span></td><td>${esc(d.catatan)}</td><td class="act"><button class="ghost" data-a="edit" data-k="${esc(d.tab)}|${d.row}">Edit</button> <button class="ghost" data-a="del" data-k="${esc(d.tab)}|${d.row}">Hapus</button></td></tr>`).join('')
+    ||'<tr><td colspan="10" class="mut">Belum ada data pada periode ini. Klik "Tambah data" untuk mulai.</td></tr>';
+}
+
+/* ---------- modal ---------- */
+function showErrors(errs){
+  document.querySelectorAll('#mb .fe').forEach(x=>x.remove());
+  document.querySelectorAll('#mb .bad').forEach(x=>x.classList.remove('bad'));
+  errs.forEach(([id,msg])=>{const el=$('f_'+id);el.classList.add('bad');el.insertAdjacentHTML('afterend','<div class="fe">'+esc(msg)+'</div>');});
+  if(errs.length){$('f_'+errs[0][0]).focus();$('mErr').textContent='Ada isian yang belum benar, lihat tanda merah.';}
+  return errs.length>0;
+}
+function openModal(title,html,save,validate,fmap){
+  $('mt').textContent=title;$('mb').innerHTML=html;$('mErr').textContent='';$('m').classList.remove('hidden');
+  $('mb').oninput=$('mb').onchange=e=>{e.target.classList.remove('bad');const n=e.target.nextElementSibling;if(n&&n.classList.contains('fe'))n.remove();};
+  $('mSave').onclick=()=>{
+    $('mErr').textContent='';
+    if(validate&&showErrors(validate()))return;
+    act($('mSave'),'Menyimpan...',async()=>{try{await save();$('m').classList.add('hidden');}
+      catch(x){const f=(fmap||[]).find(m=>m[0].test(x.message));if(f)showErrors([[f[1],x.message]]);else $('mErr').textContent=x.message;}});
+  };
+  const f=$('mb').querySelector('input:not([disabled])');if(f)f.focus();
+}
+$('mCancel').onclick=()=>$('m').classList.add('hidden');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('m').classList.add('hidden');});
+const fld=(id,l,v,t='text',x='')=>`<label for="f_${id}">${l}</label><input id="f_${id}" type="${t}" value="${esc(v??'')}" ${x}>`;
+const g=i=>$('f_'+i).value;
+
+function recForm(d){
+  const e=!!d;d=d||{status:'Waiting',tanggal:new Date().toLocaleDateString('sv-SE')};
+  openModal(e?'Edit data penjualan':'Tambah data penjualan',
+    `<div class="adm"><label for="f_tab">Sales</label><select id="f_tab" ${e?'disabled':''}>${SALES.map(s=>`<option value="${esc(s.tab)}"${s.tab===d.tab?' selected':''}>${esc(s.nama)}</option>`).join('')}</select></div>`+
+    fld('tgl','Tanggal',d.tanggal,'date')+fld('cus','Customer',d.customer)+fld('no','No PO/Quotation',d.no)+fld('desk','Deskripsi pekerjaan',d.desk)+
+    fld('qty','Qty',d.qty)+fld('amt','Amount (Rp)',d.amount,'number','min="0"')+
+    `<label for="f_st">Status</label><select id="f_st">${ST.map(s=>`<option${s===d.status?' selected':''}>${s}</option>`).join('')}</select>`+fld('cat','Catatan',d.catatan),
+    async()=>{
+      const rec={tab:g('tab'),row:d.row,chk:d.customer,tanggal:g('tgl'),customer:g('cus').trim(),no:g('no').trim(),desk:g('desk'),qty:g('qty').trim(),amount:g('amt'),status:g('st'),catatan:g('cat')};
+      const r=await call('saveRecord',token,rec);
+      const nd={tab:rec.tab,row:r.row,sales:(SALES.find(x=>x.tab===rec.tab)||{}).nama||'',tanggal:rec.tanggal,customer:rec.customer,no:rec.no,desk:rec.desk,qty:rec.qty,amount:Number(rec.amount)||0,status:rec.status,catatan:rec.catatan};
+      const ix=DATA.findIndex(x=>x.tab===nd.tab&&x.row===nd.row);if(ix>=0)DATA[ix]=nd;else DATA.push(nd);
+      render();toast(rows().includes(nd)?'Data tersimpan.':'Data tersimpan, tapi di luar filter bulan/tahun yang dipilih.');},
+    ()=>{const er=[],a=g('amt');
+      if(!g('tgl'))er.push(['tgl','Tanggal wajib diisi.']);
+      if(!g('cus').trim())er.push(['cus','Nama customer wajib diisi.']);
+      if(a===''||isNaN(a)||+a<0)er.push(['amt','Amount wajib diisi dengan angka 0 atau lebih.']);
+      return er;});
+}
+$('bAdd').onclick=()=>recForm();
+
+/* ---------- pengguna ---------- */
+async function loadUsers(){USERS=await call('listUsers',token);}
+function usersTable(){
+  $('tUsers').innerHTML=USERS.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.nama)}</td><td>${u.role==='admin'?'Admin':'Sales'}</td><td>${esc(u.tab||'-')}</td><td class="act"><button class="ghost" data-a="uedit" data-k="${esc(u.username)}">Edit</button> <button class="ghost" data-a="udel" data-k="${esc(u.username)}">Hapus</button></td></tr>`).join('');
+}
+function userForm(u){
+  const e=!!u;u=u||{role:'sales'};
+  openModal(e?'Edit pengguna':'Tambah pengguna',
+    fld('un','Username',u.username,'text',e?'disabled':'autocomplete="off"')+fld('nm','Nama (sama dengan nama sales)',u.nama)+
+    `<label for="f_rl">Role</label><select id="f_rl"><option value="sales"${u.role==='sales'?' selected':''}>Sales</option><option value="admin"${u.role==='admin'?' selected':''}>Admin</option></select>`+
+    fld('tb','Nama tab data di spreadsheet (khusus sales)',u.tab,'text','placeholder="mis. JASMINE"')+
+    fld('pw',e?'Password baru (kosongkan jika tidak diganti)':'Password (min. 6 karakter)','','password','autocomplete="new-password"'),
+    async()=>{await call('saveUser',token,{isNew:!e,username:g('un')||u.username,nama:g('nm'),role:g('rl'),tab:g('tb'),password:g('pw')});
+      await loadUsers();await load();toast(e?'Pengguna diperbarui.':'Pengguna ditambahkan.');},
+    ()=>{const er=[],pw=g('pw');
+      if(!e&&!/^[a-z0-9_.-]{3,30}$/.test(g('un').trim().toLowerCase()))er.push(['un','Username 3-30 karakter: huruf, angka, titik, atau strip (tanpa spasi).']);
+      if(!g('nm').trim())er.push(['nm','Nama wajib diisi.']);
+      if(g('rl')==='sales'&&!g('tb').trim())er.push(['tb','Nama tab wajib diisi untuk role Sales.']);
+      if(!e&&!pw)er.push(['pw','Password wajib diisi.']);else if(pw&&pw.length<6)er.push(['pw','Password minimal 6 karakter.']);
+      return er;},
+    [[/username/i,'un'],[/password/i,'pw'],[/tab/i,'tb'],[/nama/i,'nm']]);
+}
+$('bUAdd').onclick=()=>userForm();
+
+/* ---------- klik tombol di tabel ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;
+  if(a==='edit')return recForm(DATA.find(d=>d.tab+'|'+d.row===k));
+  if(a==='uedit')return userForm(USERS.find(u=>u.username===k));
+  if(!armed(b))return;
+  if(a==='del'){const[t,r]=k.split('|');{const row=+r,d=DATA.find(x=>x.tab===t&&x.row===row);
+    act(b,'Menghapus...',async()=>{await call('deleteRecord',token,t,row,d.customer);
+      DATA=DATA.filter(x=>x!==d);DATA.forEach(x=>{if(x.tab===t&&x.row>row)x.row--;});render();toast('Data dihapus.');});}}
+  if(a==='udel')act(b,'Menghapus...',async()=>{await call('deleteUser',token,k);await loadUsers();render();toast('Pengguna dihapus.');});
+});
+if(token)load().catch(e=>{$('err').textContent=e.message;});
+</script></body></html>
