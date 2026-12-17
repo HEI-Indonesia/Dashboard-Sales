@@ -48,10 +48,13 @@ tr.tot td{background:var(--tint);font-weight:700}
 .md{background:#fff;border-radius:10px;padding:22px;width:100%;max-width:440px;border-top:4px solid var(--gb)}
 .md h2{font-size:1.15rem}#mErr{color:var(--err);min-height:1.3em;margin-top:8px;font-size:.9rem}.bt{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 input.bad,select.bad{border-color:var(--err);background:#fff6f5}.fe{color:var(--err);font-size:.82rem;margin-top:3px}
+.boot #login{display:none}#splash{display:none;min-height:100vh;place-items:center;text-align:center;color:var(--mut)}.boot #splash{display:grid}#splash svg{animation:pl 1.2s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}
 </style></head><body>
+<script>try{if(sessionStorage.getItem('tok'))document.documentElement.classList.add('boot')}catch(e){}</script>
 <div id="bar"></div><div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 120 64"><rect x="0" y="29" width="22" height="6" fill="#000"/><rect x="98" y="29" width="22" height="6" fill="#000"/><polygon points="60,3 100,32 60,61 20,32" fill="#4cdc1c" stroke="#000" stroke-width="5"/><text x="60" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="30" fill="#000">HE</text></symbol></svg>
 
+<div id="splash"><div><svg width="84" height="45"><use href="#logo"/></svg><p>Memuat data...</p></div></div>
 <section id="login"><div class="lg">
 <svg width="84" height="45"><use href="#logo"/></svg>
 <h1>PT Horiguchi Engineering Indonesia</h1><p class="mut" style="margin:0 0 6px">Dashboard penjualan. Masuk dengan akun Anda.</p>
@@ -85,13 +88,12 @@ input.bad,select.bad{border-color:var(--err);background:#fff6f5}.fe{color:var(--
 <div id="m" class="ov hidden" role="dialog" aria-modal="true"><div class="md"><h2 id="mt"></h2><div id="mb"></div><div id="mErr" role="alert"></div>
 <div class="bt"><button class="ghost" id="mCancel">Batal</button><button class="btn" id="mSave">Simpan</button></div></div></div>
 
+<script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id),rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST=['Deal PO','Negotiate','Lose','Waiting'],COL={'Deal PO':'#2e9e17',Negotiate:'#2f6fb3',Lose:'#c0392b',Waiting:'#d89a00'};
 const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-/* GANTI dengan URL Web App Apps Script Anda (berakhiran /exec) */
-const API='https://script.google.com/macros/s/AKfycbzNflql-2nk0Md8C-8TFp_5oVuixPK6pa8NXUOF8_hv8OIIW4RpQ4G_rvojYjrCEErrwg/exec';
 let token=sessionStorage.getItem('tok'),U=null,DATA=[],SALES=[],USERS=[],view='dash',pending=0,first=true;
 
 function call(fn,...a){
@@ -120,7 +122,7 @@ async function load(pre){
   const r=pre||await call('getData',token);U=r.user;DATA=r.data;SALES=r.sales;
   document.body.classList.toggle('sales',U.role!=='admin');
   $('who').textContent=U.nama+' ('+(U.role==='admin'?'Admin':'Sales')+')';
-  const ys=[...new Set(DATA.map(d=>d.tanggal.slice(0,4)).filter(Boolean))].sort().reverse(),kt=$('fThn').value,ks=$('fSls').value;
+  const ys=[...new Set(DATA.map(d=>d.tanggal.slice(0,4)).filter(Boolean).concat(String(new Date().getFullYear())))].sort().reverse(),kt=$('fThn').value,ks=$('fSls').value;
   $('fThn').innerHTML='<option value="">Semua tahun</option>'+ys.map(y=>`<option>${y}</option>`).join('');
   $('fSls').innerHTML='<option value="">Semua sales</option>'+SALES.map(s=>`<option value="${esc(s.tab)}">${esc(s.nama)}</option>`).join('');
   if(first){first=false;const mx=DATA.map(d=>d.tanggal).filter(Boolean).sort().pop()||new Date().toLocaleDateString('sv-SE');
@@ -245,5 +247,5 @@ document.addEventListener('click',e=>{
       DATA=DATA.filter(x=>x!==d);DATA.forEach(x=>{if(x.tab===t&&x.row>row)x.row--;});render();toast('Data dihapus.');});}}
   if(a==='udel')act(b,'Menghapus...',async()=>{await call('deleteUser',token,k);await loadUsers();render();toast('Pengguna dihapus.');});
 });
-if(token)load().catch(e=>{$('err').textContent=e.message;});
+if(token)load().then(()=>document.documentElement.classList.remove('boot')).catch(e=>{document.documentElement.classList.remove('boot');$('err').textContent=e.message;});
 </script></body></html>
