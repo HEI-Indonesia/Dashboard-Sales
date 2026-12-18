@@ -207,7 +207,7 @@ function recForm(d){
   const e=!!d;d=d||{status:'Waiting',tanggal:new Date().toLocaleDateString('sv-SE')};
   openModal(e?'Edit data penjualan':'Tambah data penjualan',
     `<div class="adm"><label for="f_tab">Sales</label><select id="f_tab" ${e?'disabled':''}>${SALES.map(s=>`<option value="${esc(s.tab)}"${s.tab===d.tab?' selected':''}>${esc(s.nama)}</option>`).join('')}</select></div>`+
-    fld('tgl','Tanggal',d.tanggal,'date')+fld('cus','Customer',d.customer)+fld('no','No PO/Quotation',d.no)+fld('desk','Deskripsi pekerjaan',d.desk)+
+    fld('tgl','Tanggal',d.tanggal,'date')+fld('cus','Customer',d.customer)+fld('no','No PO/Quotation (harus unik)',d.no)+fld('desk','Deskripsi pekerjaan',d.desk)+
     fld('qty','Qty',d.qty)+fld('amt','Amount (Rp)',d.amount,'number','min="0"')+
     `<label for="f_st">Status</label><select id="f_st">${ST.map(s=>`<option${s===d.status?' selected':''}>${s}</option>`).join('')}</select>`+fld('cat','Catatan',d.catatan),
     async()=>{
@@ -219,8 +219,10 @@ function recForm(d){
     ()=>{const er=[],a=g('amt');
       if(!g('tgl'))er.push(['tgl','Tanggal wajib diisi.']);
       if(!g('cus').trim())er.push(['cus','Nama customer wajib diisi.']);
+      if(!g('no').trim())er.push(['no','No PO/Quotation wajib diisi dan tidak boleh sama dengan data lain.']);
       if(a===''||isNaN(a)||+a<0)er.push(['amt','Amount wajib diisi dengan angka 0 atau lebih.']);
-      return er;});
+      return er;},
+    [[/No PO\/Quotation/i,'no']]);
 }
 $('bAdd').onclick=()=>recForm();
 
