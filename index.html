@@ -188,7 +188,7 @@ function showErrors(errs){
 function openModal(title,html,save,validate,fmap,btn){
   btn=btn||{ok:'Simpan',busy:'Menyimpan...'};
   $('mt').textContent=title;$('mSave').textContent=btn.ok;$('mb').innerHTML=html;$('mErr').textContent='';$('m').classList.remove('hidden');
-  $('mb').oninput=$('mb').onchange=e=>{e.target.classList.remove('bad');const n=(e.target.closest('.pwf')||e.target).nextElementSibling;if(n&&n.classList.contains('fe'))n.remove();};
+  $('mb').oninput=$('mb').onchange=e=>{if(e.target.id==='f_qty')e.target.value=e.target.value.replace(/\D/g,'');e.target.classList.remove('bad');const n=(e.target.closest('.pwf')||e.target).nextElementSibling;if(n&&n.classList.contains('fe'))n.remove();};
   $('mSave').onclick=()=>{
     $('mErr').textContent='';
     if(validate&&showErrors(validate()))return;
@@ -211,7 +211,7 @@ function recForm(d){
   openModal(e?'Edit data penjualan':'Tambah data penjualan',
     `<div class="adm"><label for="f_tab">Sales</label><select id="f_tab" ${e?'disabled':''}>${SALES.map(s=>`<option value="${esc(s.tab)}"${s.tab===d.tab?' selected':''}>${esc(s.nama)}</option>`).join('')}</select></div>`+
     fld('tgl','Tanggal',d.tanggal,'date')+fld('cus','Customer',d.customer)+fld('no','No PO/Quotation (otomatis)',d.no,'text','disabled placeholder="Mengambil nomor..."')+fld('desk','Deskripsi pekerjaan',d.desk)+
-    fld('qty','Qty',d.qty)+fld('amt','Amount (Rp)',d.amount,'number','min="0"')+
+    fld('qty','Qty',d.qty,'text','inputmode="numeric" autocomplete="off"')+fld('amt','Amount (Rp)',d.amount,'number','min="0"')+
     `<label for="f_st">Status</label><select id="f_st">${ST.map(s=>`<option${s===d.status?' selected':''}>${s}</option>`).join('')}</select>`+fld('cat','Catatan',d.catatan),
     async()=>{
       const rec={tab:g('tab'),row:d.row,chk:d.customer,tanggal:g('tgl'),customer:g('cus').trim(),no:g('no').trim(),desk:g('desk'),qty:g('qty').trim(),amount:g('amt'),status:g('st'),catatan:g('cat')};
@@ -222,6 +222,7 @@ function recForm(d){
     ()=>{const er=[],a=g('amt');
       if(!g('tgl'))er.push(['tgl','Tanggal wajib diisi.']);
       if(!g('cus').trim())er.push(['cus','Nama customer wajib diisi.']);
+      if(g('qty').trim()&&!/^\d+$/.test(g('qty').trim()))er.push(['qty','Qty harus berupa angka (tanpa huruf).']);
       if(a===''||isNaN(a)||+a<0)er.push(['amt','Amount wajib diisi dengan angka 0 atau lebih.']);
       return er;});
 }
