@@ -207,22 +207,20 @@ function recForm(d){
   const e=!!d;d=d||{status:'Waiting',tanggal:new Date().toLocaleDateString('sv-SE')};
   openModal(e?'Edit data penjualan':'Tambah data penjualan',
     `<div class="adm"><label for="f_tab">Sales</label><select id="f_tab" ${e?'disabled':''}>${SALES.map(s=>`<option value="${esc(s.tab)}"${s.tab===d.tab?' selected':''}>${esc(s.nama)}</option>`).join('')}</select></div>`+
-    fld('tgl','Tanggal',d.tanggal,'date')+fld('cus','Customer',d.customer)+fld('no','No PO/Quotation (harus unik)',d.no)+fld('desk','Deskripsi pekerjaan',d.desk)+
+    fld('tgl','Tanggal',d.tanggal,'date')+fld('cus','Customer',d.customer)+fld('no','No PO/Quotation (otomatis)',d.no,'text','disabled placeholder="Dibuat otomatis saat disimpan"')+fld('desk','Deskripsi pekerjaan',d.desk)+
     fld('qty','Qty',d.qty)+fld('amt','Amount (Rp)',d.amount,'number','min="0"')+
     `<label for="f_st">Status</label><select id="f_st">${ST.map(s=>`<option${s===d.status?' selected':''}>${s}</option>`).join('')}</select>`+fld('cat','Catatan',d.catatan),
     async()=>{
       const rec={tab:g('tab'),row:d.row,chk:d.customer,tanggal:g('tgl'),customer:g('cus').trim(),no:g('no').trim(),desk:g('desk'),qty:g('qty').trim(),amount:g('amt'),status:g('st'),catatan:g('cat')};
       const r=await call('saveRecord',token,rec);
-      const nd={tab:rec.tab,row:r.row,sales:(SALES.find(x=>x.tab===rec.tab)||{}).nama||'',tanggal:rec.tanggal,customer:rec.customer,no:rec.no,desk:rec.desk,qty:rec.qty,amount:Number(rec.amount)||0,status:rec.status,catatan:rec.catatan};
+      const nd={tab:rec.tab,row:r.row,sales:(SALES.find(x=>x.tab===rec.tab)||{}).nama||'',tanggal:rec.tanggal,customer:rec.customer,no:String(r.no),desk:rec.desk,qty:rec.qty,amount:Number(rec.amount)||0,status:rec.status,catatan:rec.catatan};
       const ix=DATA.findIndex(x=>x.tab===nd.tab&&x.row===nd.row);if(ix>=0)DATA[ix]=nd;else DATA.push(nd);
-      render();toast(rows().includes(nd)?'Data tersimpan.':'Data tersimpan, tapi di luar filter bulan/tahun yang dipilih.');},
+      render();toast((e?'Data tersimpan':'Data tersimpan dengan No '+r.no)+(rows().includes(nd)?'.':', tapi di luar filter bulan/tahun yang dipilih.'));},
     ()=>{const er=[],a=g('amt');
       if(!g('tgl'))er.push(['tgl','Tanggal wajib diisi.']);
       if(!g('cus').trim())er.push(['cus','Nama customer wajib diisi.']);
-      if(!g('no').trim())er.push(['no','No PO/Quotation wajib diisi dan tidak boleh sama dengan data lain.']);
       if(a===''||isNaN(a)||+a<0)er.push(['amt','Amount wajib diisi dengan angka 0 atau lebih.']);
-      return er;},
-    [[/No PO\/Quotation/i,'no']]);
+      return er;});
 }
 $('bAdd').onclick=()=>recForm();
 
