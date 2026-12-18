@@ -203,11 +203,14 @@ const fld=(id,l,v,t='text',x='')=>`<label for="f_${id}">${l}</label><input id="f
 const g=i=>$('f_'+i).value;
 const pwfld=(id,l)=>`<label for="f_${id}">${l}</label><div class="pwf"><input id="f_${id}" type="password" autocomplete="new-password">${eyeBtn('f_'+id)}</div>`;
 
+let nk=0;
 function recForm(d){
   const e=!!d;d=d||{status:'Waiting',tanggal:new Date().toLocaleDateString('sv-SE')};
+  const k=++nk;   // tampilkan perkiraan nomor sebelum disimpan
+  if(!e)call('nextNo',token).then(n=>{const f=$('f_no');if(k===nk&&f&&!$('m').classList.contains('hidden')){f.value=n;f.placeholder='';}}).catch(()=>{const f=$('f_no');if(f)f.placeholder='Dibuat otomatis saat disimpan';});
   openModal(e?'Edit data penjualan':'Tambah data penjualan',
     `<div class="adm"><label for="f_tab">Sales</label><select id="f_tab" ${e?'disabled':''}>${SALES.map(s=>`<option value="${esc(s.tab)}"${s.tab===d.tab?' selected':''}>${esc(s.nama)}</option>`).join('')}</select></div>`+
-    fld('tgl','Tanggal',d.tanggal,'date')+fld('cus','Customer',d.customer)+fld('no','No PO/Quotation (otomatis)',d.no,'text','disabled placeholder="Dibuat otomatis saat disimpan"')+fld('desk','Deskripsi pekerjaan',d.desk)+
+    fld('tgl','Tanggal',d.tanggal,'date')+fld('cus','Customer',d.customer)+fld('no','No PO/Quotation (otomatis)',d.no,'text','disabled placeholder="Mengambil nomor..."')+fld('desk','Deskripsi pekerjaan',d.desk)+
     fld('qty','Qty',d.qty)+fld('amt','Amount (Rp)',d.amount,'number','min="0"')+
     `<label for="f_st">Status</label><select id="f_st">${ST.map(s=>`<option${s===d.status?' selected':''}>${s}</option>`).join('')}</select>`+fld('cat','Catatan',d.catatan),
     async()=>{
@@ -215,7 +218,7 @@ function recForm(d){
       const r=await call('saveRecord',token,rec);
       const nd={tab:rec.tab,row:r.row,sales:(SALES.find(x=>x.tab===rec.tab)||{}).nama||'',tanggal:rec.tanggal,customer:rec.customer,no:String(r.no),desk:rec.desk,qty:rec.qty,amount:Number(rec.amount)||0,status:rec.status,catatan:rec.catatan};
       const ix=DATA.findIndex(x=>x.tab===nd.tab&&x.row===nd.row);if(ix>=0)DATA[ix]=nd;else DATA.push(nd);
-      render();toast((e?'Data tersimpan':'Data tersimpan dengan No '+r.no)+(rows().includes(nd)?'.':', tapi di luar filter bulan/tahun yang dipilih.'));},
+      render();toast((e?'Data tersimpan':'Data tersimpan dengan No '+r.no+(rec.no&&String(r.no)!==String(rec.no)?' (No '+rec.no+' sudah terpakai orang lain)':''))+(rows().includes(nd)?'.':', tapi di luar filter bulan/tahun yang dipilih.'));},
     ()=>{const er=[],a=g('amt');
       if(!g('tgl'))er.push(['tgl','Tanggal wajib diisi.']);
       if(!g('cus').trim())er.push(['cus','Nama customer wajib diisi.']);
